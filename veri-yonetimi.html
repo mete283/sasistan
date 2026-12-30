@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<!-- nm-flash-fix -->
+<script>(function(){try{var h=document.documentElement,m=localStorage.getItem('nextmove-theme-mode')||localStorage.getItem('nextmove-theme')||'system';var d=m==='dark'||(m==='system'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);h.classList.add('nm-boot');if(d){h.classList.add('nm-dark');new MutationObserver(function(x,o){if(document.body){document.body.classList.add('dark');o.disconnect();}}).observe(h,{childList:true});}window.addEventListener('load',function(){requestAnimationFrame(function(){requestAnimationFrame(function(){h.classList.remove('nm-boot','nm-dark');});});});setTimeout(function(){h.classList.remove('nm-boot','nm-dark');},4000);}catch(e){}})();</script>
+<style>html.nm-dark{background:#121212;color-scheme:dark}html.nm-dark body{background:#121212!important;color:#e8eaed}html.nm-dark [class*="bg-[#f0f1f3]"],html.nm-dark [class*="bg-[#e8eaed]"],html.nm-dark .back,html.nm-dark .circle-btn,html.nm-dark #backBtn,html.nm-dark .settings-btn{background-color:#2c2c2e!important;color:#e8eaed!important}html.nm-dark .bg-white{background-color:#2c2c2e!important}html.nm-boot *,html.nm-boot *::before,html.nm-boot *::after{transition:none!important}</style>
+<meta charset="UTF-8">
+<script src="gecisanim.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Veri ve depolama - NextMove</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; margin: 0; background: #fff; color: #1a1a1a; min-height: 100vh; user-select: none; -webkit-tap-highlight-color: transparent; }
+        body.dark { background: #121212; color: #e8eaed; }
+        .header-fixed { position: sticky; top: 0; z-index: 40; background: #fff; }
+        body.dark .header-fixed { background: #121212; }
+        #backBtn { background: #f0f1f3; color: #5f6368; }
+        body.dark #backBtn { background: #2c2c2e; color: #e8eaed; }
+        .card { background: #f5f6f8; border-radius: 20px; padding: 16px; }
+        body.dark .card { background: #1e1e1e; }
+        .sub { font-size: 12.5px; line-height: 1.55; color: #9aa0a6; }
+        .pill-btn {
+            background: #3b82f6; color: #fff; border: none; border-radius: 9999px;
+            padding: 7px 14px; font: inherit; font-size: 12.5px; font-weight: 600;
+            cursor: pointer; white-space: nowrap; flex-shrink: 0;
+            transition: opacity .2s, background .2s;
+        }
+        .pill-btn:active { opacity: .85; }
+        .pill-btn:disabled, .pill-btn.dim {
+            opacity: .38; pointer-events: none; background: #9aa0a6;
+        }
+        body.dark .pill-btn.dim { background: #5f6368; }
+        .pill-btn.secondary {
+            background: rgba(59,130,246,.12); color: #3b82f6;
+        }
+        body.dark .pill-btn.secondary { background: rgba(59,130,246,.22); color: #93c5fd; }
+        .pill-btn.danger { background: #ef4444; color: #fff; }
+        .json-box {
+            width: 100%; min-height: 110px; max-height: 180px; overflow: auto;
+            border: none; outline: none; resize: none;
+            background: #fff; color: #1a1a1a;
+            border-radius: 14px; padding: 12px 14px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 11.5px; line-height: 1.45; word-break: break-all;
+            user-select: text; -webkit-user-select: text;
+        }
+        body.dark .json-box { background: #2c2c2e; color: #e8eaed; }
+        .json-box.placeholder {
+            color: #9aa0a6; font-family: Inter, -apple-system, sans-serif; font-size: 13px;
+            display: flex; align-items: center; justify-content: center; text-align: center;
+        }
+        body.dark .json-box.placeholder { color: #6b7075; }
+        .import-area {
+            width: 100%; min-height: 120px; border: none; outline: none; resize: none;
+            background: #fff; color: #1a1a1a;
+            border-radius: 14px; padding: 12px 14px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 12px; line-height: 1.45;
+            user-select: text; -webkit-user-select: text;
+        }
+        body.dark .import-area { background: #2c2c2e; color: #e8eaed; }
+        .import-area::placeholder { color: #9aa0a6; font-family: Inter, -apple-system, sans-serif; font-size: 13px; }
+        .toggle {
+            width: 48px; height: 28px; border-radius: 9999px; border: none; padding: 0;
+            background: #c5c9d1; position: relative; flex-shrink: 0; cursor: pointer;
+            transition: background .28s cubic-bezier(.32,.72,0,1);
+        }
+        body.dark .toggle { background: #48484a; }
+        .toggle.on, body.dark .toggle.on { background: #3b82f6; }
+        .toggle::after {
+            content: ''; position: absolute; width: 22px; height: 22px; border-radius: 50%;
+            background: #fff; top: 3px; left: 3px;
+            transition: transform .32s cubic-bezier(.34,1.45,.64,1), width .18s ease;
+            box-shadow: 0 1px 3px rgba(0,0,0,.22);
+        }
+        .toggle.on::after { transform: translateX(20px); }
+        .toggle:active::after { width: 25px; }
+        .toggle.on:active::after { transform: translateX(17px); }
+        #toast {
+            position: fixed; top: max(16px, env(safe-area-inset-top)); left: 16px; right: 16px;
+            margin: 0 auto; width: fit-content; max-width: calc(100% - 32px); z-index: 50;
+            display: flex; align-items: center; gap: 10px; padding: 12px 20px; border-radius: 9999px;
+            background: #22c55e; color: #fff; font-size: 13px; font-weight: 600;
+            box-shadow: 0 6px 20px rgba(0,0,0,.2);
+            transform: translateY(-200%); opacity: 0; transition: transform .3s, opacity .3s;
+        }
+        #toast.err { background: #ef4444; }
+        #toast.show { transform: translateY(0); opacity: 1; }
+        .section-title { font-size: 14px; font-weight: 600; }
+        .meta-line { font-size: 12px; color: #9aa0a6; margin-top: 6px; }
+        .bk-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+        .bk-table th, .bk-table td { text-align: left; padding: 8px 0; border-bottom: 1px solid rgba(154,160,166,.25); }
+        .bk-table th:last-child, .bk-table td:last-child { text-align: right; padding-left: 12px; }
+        .bk-table tr:last-child td { border-bottom: none; }
+        .tdot { width: 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: #fff; font-size: 11px; vertical-align: middle; }
+        .tdot.ok { background: #22c55e; }
+        .tdot.bad { background: #ef4444; }
+
+        /* Özel onay penceresi (native confirm yok) */
+        .nm-overlay {
+            position: fixed; inset: 0; z-index: 80;
+            background: rgba(0,0,0,.45);
+            display: flex; align-items: center; justify-content: center;
+            padding: 16px; padding-bottom: max(16px, env(safe-area-inset-bottom));
+            opacity: 0; visibility: hidden; pointer-events: none;
+            transition: opacity .2s ease, visibility 0s linear .2s;
+            touch-action: none; overscroll-behavior: none;
+        }
+        .nm-overlay.show { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .2s ease, visibility 0s; }
+        .nm-sheet {
+            width: 100%; max-width: 400px; background: #fff; border-radius: 24px;
+            padding: 24px 20px 20px; transform: scale(.95) translateY(8px);
+            transition: transform .22s ease;
+        }
+        .nm-overlay.show .nm-sheet { transform: none; }
+        body.dark .nm-sheet { background: #1e1e1e; }
+        .nm-sheet h2 { margin: 0 0 8px; font-size: 17px; font-weight: 600; }
+        .nm-sheet p { margin: 0 0 20px; font-size: 14px; line-height: 1.55; color: #5f6368; }
+        body.dark .nm-sheet p { color: #9aa0a6; }
+        .nm-sheet-actions { display: flex; gap: 10px; }
+        .nm-sheet-actions button {
+            flex: 1; border: none; border-radius: 9999px; padding: 12px 16px;
+            font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+        }
+        .nm-cancel { background: #e8eaed; color: #3b3b3b; }
+        body.dark .nm-cancel { background: #2c2c2e; color: #e8eaed; }
+        .nm-confirm { background: #ef4444; color: #fff; }
+        .nm-cancel:active, .nm-confirm:active { opacity: .85; }
+    </style>
+<script src="gorunum.js"></script>
+<style>@media (pointer:coarse){input,textarea,select{font-size:16px!important}}</style>
+<link rel="stylesheet" href="tailwind.css">
+<style>html,body{touch-action:pan-x pan-y}</style>
+<script>document.addEventListener("gesturestart",function(e){e.preventDefault()},{passive:false});</script>
+</head>
+<body class="flex flex-col min-h-screen">
+    <header class="header-fixed w-full px-4 pt-4 pb-3 flex items-center">
+        <button aria-label="Geri" type="button" id="backBtn" class="w-11 h-11 rounded-full flex items-center justify-center active:opacity-80" title="Geri">
+            <svg class="nm-back-ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;margin:auto"><path d="M15 5l-7 7 7 7"/></svg>
+        </button>
+        <span class="flex-1 text-left text-[18px] font-semibold ml-3">Veri ve depolama</span>
+    </header>
+
+    <main class="w-full max-w-lg mx-auto px-4 pb-12 flex flex-col gap-4 flex-grow pt-2">
+
+        <!-- Cihazda veri kaydı -->
+        <div class="card flex items-center justify-between gap-3">
+            <div class="min-w-0">
+                <p class="section-title">Cihazda veri kaydı</p>
+                <p class="sub mt-1">Açıkken görsellerin, dosyaların, yazıların ve kaldığın sayfa cihazında saklanır.</p>
+            </div>
+            <button type="button" class="toggle" id="autosaveToggle" role="switch" aria-label="Cihazda veri kaydı"></button>
+        </div>
+
+        <!-- Verileri yedekle -->
+        <div class="card flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-3">
+                <p class="section-title">Verileri yedekle</p>
+                <button type="button" class="pill-btn" id="backupBtn">Yedekle</button>
+            </div>
+            <p class="meta-line" id="lastBackup">Henüz yedek alınmadı</p>
+        </div>
+
+        <!-- Yedek tablosu -->
+        <div class="card">
+            <p class="section-title">Neler yedekleniyor?</p>
+            <table class="bk-table">
+                <thead><tr><th>Veri</th><th>Yedek</th></tr></thead>
+                <tbody>
+                    <tr><td>Ad, biyografi, profil resmi</td><td><span class="tdot ok" role="img" aria-label="Yedekleniyor"><i class="fa-solid fa-check"></i></span></td></tr>
+                    <tr><td>Tema ve yazı boyutu</td><td><span class="tdot ok" role="img" aria-label="Yedekleniyor"><i class="fa-solid fa-check"></i></span></td></tr>
+                    <tr><td>API key ve model seçimi</td><td><span class="tdot ok" role="img" aria-label="Yedekleniyor"><i class="fa-solid fa-check"></i></span></td></tr>
+                    <tr><td>Konuşma tarzı</td><td><span class="tdot ok" role="img" aria-label="Yedekleniyor"><i class="fa-solid fa-check"></i></span></td></tr>
+                    <tr><td>Cevap ayarları</td><td><span class="tdot ok" role="img" aria-label="Yedekleniyor"><i class="fa-solid fa-check"></i></span></td></tr>
+                    <tr><td>Veri kaydı ve çevrimdışı tuşları</td><td><span class="tdot ok" role="img" aria-label="Yedekleniyor"><i class="fa-solid fa-check"></i></span></td></tr>
+                    <tr><td>Onay kaydı</td><td><span class="tdot ok" role="img" aria-label="Yedekleniyor"><i class="fa-solid fa-check"></i></span></td></tr>
+                    <tr><td>Yazı taslağı, seçilen dosyalar ve son analiz</td><td><span class="tdot bad" role="img" aria-label="Yedeklenmiyor"><i class="fa-solid fa-xmark"></i></span></td></tr>
+                    <tr><td>Kaldığın sayfa</td><td><span class="tdot bad" role="img" aria-label="Yedeklenmiyor"><i class="fa-solid fa-xmark"></i></span></td></tr>
+                    <tr><td>Çevrimdışı dosyalar</td><td><span class="tdot bad" role="img" aria-label="Yedeklenmiyor"><i class="fa-solid fa-xmark"></i></span></td></tr>
+                    <tr><td>Cihaz ID</td><td><span class="tdot bad" role="img" aria-label="Yedeklenmiyor"><i class="fa-solid fa-xmark"></i></span></td></tr>
+                    </tbody>
+            </table>
+        </div>
+
+        <!-- Verileri dışa aktar -->
+        <div class="card flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-3">
+                <p class="section-title">Verileri dışa aktar</p>
+                <button type="button" class="pill-btn secondary" id="copyBtn" disabled>Kopyala</button>
+            </div>
+            <div id="jsonBox" class="json-box placeholder" aria-live="polite">Önce verilerini yedekle</div>
+            <p class="sub">Yedekte API key’in da bulunur; kimseyle paylaşma.</p>
+        </div>
+
+        <!-- Verileri içe aktar -->
+        <div class="card flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-3">
+                <p class="section-title">Verileri içe aktar</p>
+                <button type="button" class="pill-btn dim" id="importBtn" disabled>İçe aktar</button>
+            </div>
+            <textarea id="importArea" class="import-area" placeholder="Yedek verisini buraya yapıştır" spellcheck="false" autocapitalize="off"></textarea>
+            <p class="sub">İçe aktarılan veriler, mevcut ayarlarının ve API key’inin yerine geçer.</p>
+        </div>
+
+        <!-- Tüm verileri temizle -->
+        <div class="card flex flex-col gap-3">
+            <div class="min-w-0">
+                <p class="section-title">Tüm verileri temizle</p>
+                <p class="sub mt-1">Bu cihazdaki tüm NextMove verilerin kalıcı olarak silinir.</p>
+            </div>
+            <button type="button" class="pill-btn danger w-full" id="clearBtn" style="padding:11px 16px">Verileri temizle</button>
+        </div>
+    </main>
+
+    <!-- Özel onay penceresi -->
+    <div class="nm-overlay" id="clearOverlay" role="dialog" aria-modal="true" aria-labelledby="clearTitle">
+        <div class="nm-sheet">
+            <h2 id="clearTitle">Tüm veriler silinsin mi?</h2>
+            <p>Profilin, ayarların, API key’in ve kayıtların silinir. Bu işlem geri alınamaz.</p>
+            <div class="nm-sheet-actions">
+                <button type="button" class="nm-cancel" id="clearCancel">Vazgeç</button>
+                <button type="button" class="nm-confirm" id="clearConfirm">Sil</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" role="alert"><i class="fa-solid fa-circle-check" id="toastIcon"></i><span id="toastMsg"></span></div>
+
+    <script>
+        var BACKUP_KEY = 'nextmove-last-backup';
+        var BACKUP_DATA_KEY = 'nextmove-backup-json';
+
+        /* Yedeklenecek anahtarlar */
+        var KEYS = [
+            /* Profil */
+            'nextmove-name', 'nextmove-bio', 'nextmove-avatar',
+            /* Görünüm */
+            'nextmove-theme-mode', 'nextmove-theme', 'nextmove-fontscale',
+            /* API / model */
+            'nextmove-provider', 'nextmove-key-gemini', 'nextmove-model-gemini',
+            'nextmove-think', 'nextmove-active-gemini', 'nextmove-role-gemini', 'nextmove-auto-v-gemini', 'nextmove-auto-t-gemini',
+            /* Konuşma tarzı */
+            'nextmove-voice',
+            /* Cevap ayarları */
+            'nextmove-style', 'nextmove-length', 'nextmove-emoji', 'nextmove-closeness',
+            'nextmove-gender', 'nextmove-relation', 'nextmove-goal', 'nextmove-humor',
+            'nextmove-writing', 'nextmove-question', 'nextmove-count', 'nextmove-mood',
+            'nextmove-situation', 'nextmove-address', 'nextmove-language',
+            'nextmove-reactions', 'nextmove-emotions', 'nextmove-guide', 'nextmove-smart',
+            /* Diğer ayarlar */
+            'nm-autosave', 'nm-offline-on',
+            'nextmove-perf-mode', 'nextmove-perf-result',
+            'nextmove-consent'
+        ];
+
+        function $(id) { return document.getElementById(id); }
+        function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+        function put(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+        function del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+
+        var toastTimer = null;
+        function toast(msg, isErr) {
+            var t = $('toast');
+            $('toastMsg').textContent = msg;
+            $('toastIcon').className = 'fa-solid ' + (isErr ? 'fa-circle-exclamation' : 'fa-circle-check');
+            t.classList.toggle('err', !!isErr);
+            t.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2200);
+        }
+
+        function formatDate(ts) {
+            var d = new Date(ts);
+            function z(n) { return String(n).padStart(2, '0'); }
+            return z(d.getDate()) + '.' + z(d.getMonth() + 1) + '.' + d.getFullYear() + ' ' +
+                z(d.getHours()) + ':' + z(d.getMinutes());
+        }
+
+        function collectData() {
+            var data = { v: 1, ts: Date.now(), items: {} };
+            KEYS.forEach(function (k) {
+                var val = get(k);
+                if (val !== null && val !== undefined) data.items[k] = val;
+            });
+            return data;
+        }
+
+        function paintBackup() {
+            var raw = get(BACKUP_DATA_KEY);
+            var ts = get(BACKUP_KEY);
+            var box = $('jsonBox');
+            var copyBtn = $('copyBtn');
+
+            if (raw && ts) {
+                box.classList.remove('placeholder');
+                box.textContent = raw;
+                copyBtn.disabled = false;
+                $('lastBackup').textContent = 'Son yedekleme: ' + formatDate(+ts);
+            } else {
+                box.classList.add('placeholder');
+                box.textContent = 'Önce verilerini yedekle';
+                copyBtn.disabled = true;
+                $('lastBackup').textContent = 'Henüz yedek alınmadı';
+            }
+        }
+
+        function paintAutosave() {
+            var on = get('nm-autosave') === '1';
+            $('autosaveToggle').classList.toggle('on', on);
+            $('autosaveToggle').setAttribute('aria-checked', on ? 'true' : 'false');
+        }
+
+        function updateImportBtn() {
+            var val = ($('importArea').value || '').trim();
+            var btn = $('importBtn');
+            var ok = false;
+            if (val) {
+                try {
+                    var j = JSON.parse(val);
+                    ok = !!(j && j.items && typeof j.items === 'object');
+                } catch (e) {}
+            }
+            btn.disabled = !ok;
+            btn.classList.toggle('dim', !ok);
+        }
+
+        /* Yedekle */
+        $('backupBtn').onclick = function () {
+            try {
+                var data = collectData();
+                var json = JSON.stringify(data, null, 2);
+                put(BACKUP_DATA_KEY, json);
+                put(BACKUP_KEY, String(data.ts));
+                paintBackup();
+                toast('Yedek alındı');
+            } catch (e) {
+                toast('Yedek alınamadı (depolama dolu olabilir)', true);
+            }
+        };
+
+        /* Kopyala */
+        $('copyBtn').onclick = function () {
+            var text = get(BACKUP_DATA_KEY) || '';
+            if (!text) return;
+            function fallback() {
+                var ta = document.createElement('textarea');
+                ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+                document.body.appendChild(ta); ta.select();
+                try { document.execCommand('copy'); toast('Kopyalandı'); } catch (e) { toast('Kopyalanamadı', true); }
+                ta.remove();
+            }
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(function () { toast('Kopyalandı'); }, fallback);
+            } else fallback();
+        };
+
+        /* İçe aktar */
+        $('importArea').addEventListener('input', updateImportBtn);
+        $('importArea').addEventListener('paste', function () { setTimeout(updateImportBtn, 0); });
+
+        $('importBtn').onclick = function () {
+            var val = ($('importArea').value || '').trim();
+            if (!val) return;
+            var data;
+            try { data = JSON.parse(val); } catch (e) { toast('Geçersiz JSON', true); return; }
+            if (!data || !data.items || typeof data.items !== 'object') {
+                toast('Bu bir NextMove yedek dosyası değil', true); return;
+            }
+            try {
+                Object.keys(data.items).forEach(function (k) {
+                    if (KEYS.indexOf(k) !== -1 && typeof data.items[k] === 'string') localStorage.setItem(k, data.items[k]);
+                });
+                if (window.Gorunum) {
+                    try { Gorunum.setMode(get('nextmove-theme-mode') || 'system'); } catch (e) {}
+                }
+                if (window.Performans) try { Performans.apply(); } catch (e) {}
+                /* Çevrimdışı tuşu, dosyalar yüklenince açılır */
+                if (data.items['nm-offline-on'] === '1') put('nm-offline-restore', '1');
+                else del('nm-offline-restore');
+                paintAutosave();
+                paintBackup();
+                $('importArea').value = '';
+                updateImportBtn();
+                toast('Veriler içe aktarıldı');
+                setTimeout(function () { location.reload(); }, 900);
+            } catch (e) {
+                toast('İçe aktarma başarısız', true);
+            }
+        };
+
+        /* Tüm verileri temizle — özel pencere */
+        var overlay = $('clearOverlay');
+        function openClear() { overlay.classList.add('show'); document.body.style.overflow = 'hidden'; }
+        function closeClear() { overlay.classList.remove('show'); document.body.style.overflow = ''; }
+
+        $('clearBtn').onclick = openClear;
+        $('clearCancel').onclick = closeClear;
+        overlay.addEventListener('click', function (e) { if (e.target === overlay) closeClear(); });
+
+        $('clearConfirm').onclick = function () {
+            closeClear();
+            try {
+                KEYS.forEach(del);
+                del(BACKUP_KEY); del(BACKUP_DATA_KEY);
+                del('nextmove-device-id-v2');
+                del('nextmove-perf'); del('nextmove-notify-reply');
+                del('nm-last-page'); del('nm-open'); del('nm-acildi');
+                del('nm-offline-date'); del('nm-offline-on');
+                var toRemove = [];
+                for (var i = 0; i < localStorage.length; i++) {
+                    var k = localStorage.key(i);
+                    if (k && (k.indexOf('nextmove-') === 0 || k.indexOf('nm-') === 0)) toRemove.push(k);
+                }
+                toRemove.forEach(del);
+                try { sessionStorage.clear(); } catch (e) {}
+                try { indexedDB.deleteDatabase('nextmove-db'); } catch (e) {}
+                if (window.caches) {
+                    ['nm-data', 'nm-offline-v2'].forEach(function (n) { caches.delete(n).catch(function () {}); });
+                }
+                paintAutosave();
+                paintBackup();
+                $('importArea').value = '';
+                updateImportBtn();
+                toast('Tüm veriler temizlendi');
+                setTimeout(function () { location.href = 'index.html'; }, 900);
+            } catch (e) {
+                toast('Temizleme sırasında hata oluştu', true);
+            }
+        };
+
+        /* Autosave toggle */
+        $('autosaveToggle').onclick = function () {
+            var on = get('nm-autosave') === '1';
+            put('nm-autosave', on ? '0' : '1');
+            paintAutosave();
+            toast(on ? 'Veri kaydı kapatıldı' : 'Veri kaydı açıldı');
+        };
+
+        $('backBtn').onclick = function () { location.href = 'ayarlar.html'; };
+
+        paintAutosave();
+        paintBackup();
+        updateImportBtn();
+    </script>
+<script src="kayit.js"></script>
+</body>
+</html>
